@@ -1,0 +1,37 @@
+name: Chaos Wishes Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract Chaos Wishes
+        run: unzip -o ChaosWishes-source.zip -d project
+
+      - name: Build Chaos Wishes
+        run: gradle build --no-daemon --stacktrace
+        working-directory: project/ChaosWishes
+
+      - name: Upload Chaos Wishes JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-wishes-jar
+          path: project/ChaosWishes/build/libs/*.jar
